@@ -19,6 +19,9 @@ TABLES = {
 KEY_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 TAG_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
+ENGINE_KEY_EXCLUSION = ":(exclude,glob)engine/engine-key.*"
+MAX_HISTORY_COMMITS = 200
+PREVIOUS_ENGINE_KEYS = 5
 
 
 class UpdateError(Exception):
@@ -67,14 +70,10 @@ def read_table_row(path, key):
             }
         )
 
+    if not matches:
+        return None
     if len(matches) != 1:
-        reason = "no matching row" if not matches else "multiple matching rows"
-        if not matches:
-            raise UpdateError(
-                f"{path}: no published row for Linux engine key {key}; wait for Engine CI "
-                "to publish this engine and merge its engine-tables PR, then rerun the updater"
-            )
-        raise UpdateError(f"{path}: {reason} for engine key {key}")
+        raise UpdateError(f"{path}: multiple matching rows for engine key {key}")
     return matches[0]
 
 
@@ -109,6 +108,78 @@ def checkout_engine_key():
     ).stdout.strip()
 
 
+def engine_key_candidates(current_key):
+    key_script = ROOT / "engine/engine-key.sh"
+    key_paths = subprocess.run(
+        [str(key_script), "--platform", "linux", "--paths"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+    history_paths = [path for path in key_paths if path != ENGINE_KEY_EXCLUSION]
+    if not history_paths:
+        raise UpdateError("engine/engine-key.sh returned no Linux engine history paths")
+
+    head = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    commits = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(ROOT),
+            "rev-list",
+            f"--max-count={MAX_HISTORY_COMMITS}",
+            "HEAD",
+            "--",
+            *history_paths,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+
+    candidates = [current_key]
+    seen = {current_key}
+    for commit in commits:
+        if commit == head:
+            continue
+        candidate = subprocess.run(
+            [str(key_script), "--platform", "linux", commit],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        if candidate not in seen:
+            seen.add(candidate)
+            candidates.append(candidate)
+            if len(candidates) == PREVIOUS_ENGINE_KEYS + 1:
+                break
+
+    shallow = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "--is-shallow-repository"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip() == "true"
+    if shallow and len(candidates) < PREVIOUS_ENGINE_KEYS + 1:
+        raise UpdateError(
+            "the checkout is shallow and contains fewer than five previous Linux engine keys; "
+            "fetch more history before updating the engine pin"
+        )
+    if len(commits) == MAX_HISTORY_COMMITS and len(candidates) < PREVIOUS_ENGINE_KEYS + 1:
+        raise UpdateError(
+            f"engine-key history search reached its {MAX_HISTORY_COMMITS}-commit limit "
+            "before finding five previous distinct keys"
+        )
+    return candidates
+
+
 def read_pins():
     try:
         return json.loads(PIN_FILE.read_text(encoding="utf-8"))
@@ -134,10 +205,10 @@ def write_pins(pins):
         raise
 
 
-def updated_pins(pins, key):
-    if not KEY_PATTERN.fullmatch(key):
-        raise UpdateError(f"invalid Linux engine key: {key!r}")
+def rows_for_key(key):
     rows = {cpu: read_table_row(path, key) for cpu, path in TABLES.items()}
+    if any(row is None for row in rows.values()):
+        return None
     first = rows["x64"]
     for cpu, row in rows.items():
         if (row["key"], row["archiveKey"], row["releaseTag"]) != (
@@ -148,6 +219,27 @@ def updated_pins(pins, key):
             raise UpdateError(
                 f"{cpu} engine table row points to a different engine release"
             )
+    return rows
+
+
+def updated_pins(pins, key, candidates):
+    if not KEY_PATTERN.fullmatch(key):
+        raise UpdateError(f"invalid Linux engine key: {key!r}")
+    selected_key = None
+    rows = None
+    for candidate in candidates:
+        rows = rows_for_key(candidate)
+        if rows is not None:
+            selected_key = candidate
+            break
+    if selected_key is None:
+        searched = ", ".join(candidate[:12] for candidate in candidates)
+        raise UpdateError(
+            "no published x64 and arm64 engine rows for the current Linux engine key "
+            f"or its previous five keys ({searched}); wait for Engine CI to publish "
+            "a matching engine and merge its engine-tables PR"
+        )
+    first = rows["x64"]
     engine = pins.get("engine")
     if not isinstance(engine, dict):
         raise UpdateError("source-hashes.json has no engine object")
@@ -159,7 +251,7 @@ def updated_pins(pins, key):
             "sha256": {cpu: row["sha256"] for cpu, row in rows.items()},
         }
     )
-    return pins
+    return selected_key
 
 
 def main():
@@ -174,19 +266,34 @@ def main():
     args = parser.parse_args()
     try:
         key = checkout_engine_key()
+        candidates = engine_key_candidates(key)
         pins = read_pins()
         original = json.dumps(pins, indent=2) + "\n"
-        updated = updated_pins(pins, key)
-        encoded = json.dumps(updated, indent=2) + "\n"
+        selected_key = updated_pins(pins, key, candidates)
+        if selected_key != key:
+            print(
+                f"Warning: no published engine for {key[:12]}; "
+                f"using the latest available engine from {selected_key[:12]}"
+            )
+        encoded = json.dumps(pins, indent=2) + "\n"
         if original == encoded:
-            print(f"Nix engine pins already match {key[:12]}")
+            print(
+                f"Nix engine pins already match {key[:12]} "
+                f"using engine archive {pins['engine']['archiveKey'][:12]}"
+            )
             return 0
         if args.check:
             print(
-                f"Nix engine pins need updating for {key[:12]}", file=sys.stderr)
+                f"Nix engine pins need updating for {key[:12]} "
+                f"using engine archive {pins['engine']['archiveKey'][:12]}",
+                file=sys.stderr,
+            )
             return 1
-        write_pins(updated)
-        print(f"Updated nix/source-hashes.json for Linux engine {key[:12]}")
+        write_pins(pins)
+        print(
+            f"Updated nix/bleeding_edge/source-hashes.json for Linux engine "
+            f"{key[:12]} using archive {pins['engine']['archiveKey'][:12]}"
+        )
         return 0
     except (OSError, subprocess.CalledProcessError, UpdateError) as error:
         message = (

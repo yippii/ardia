@@ -3,8 +3,9 @@ name: NixOS Package Engine Update
 on:
   push:
     paths:
-      - 'packages/ardiacore/prebuilt-engines-linux.tsv'
       - '.github/workflows/nix-engine-update.yaml'
+      - 'nix/bleeding_edge/update-engine.py'
+      - 'packages/ardiacore/prebuilt-engines-linux.tsv'
   workflow_dispatch:
 
 permissions:

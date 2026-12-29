@@ -35,7 +35,7 @@
             sha256 = "sha256-MFHoWVcPZKjFrLnQnodCXbUsfZcofGfo9tV9fTTvklg=";
           };
         in
-        nixpkgs.legacyPackages.${system}.callPackage ./nix/bleeding-edge/package.nix {
+        nixpkgs.legacyPackages.${system}.callPackage ./nix/bleeding_edge/package.nix {
           src = ./.;
           release.version = nixpkgs.lib.removePrefix "ARDIA_VERSION=" versionLine;
           rustPlatform = nixpkgs.legacyPackages.${system}.makeRustPlatform {

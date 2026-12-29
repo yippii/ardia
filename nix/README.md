@@ -26,15 +26,16 @@ and stage the desktop launcher and icons. The bleeding-edge package does not
 build Chromium locally or ship the standalone `ardia-cli`.
 Cargo Git dependency hashes, the engine key and keyed download templates, and
 the uBlock Origin release URL and hash are centrally pinned in
-[source-hashes.json](./source-hashes.json).
+[source-hashes.json](./bleeding_edge/source-hashes.json).
 
 The app source follows the checkout or flake revision. When its Linux engine
-key changes, wait for Engine CI to publish that key for both architectures and
-merge its `engine-tables/*` PR. Then run `python3 nix/bleeding_edge/update-engine.py`
-from the repository root. The updater refreshes the engine key, release tag,
-archive key, and both architecture hashes in
-`nix/bleeding_edge/source-hashes.json`; it refuses dirty engine inputs or a
-missing architecture row rather than pinning an older engine. Use
+key changes, run `python3 nix/bleeding_edge/update-engine.py` from the repository
+root. The updater refreshes the engine key, release tag, archive key, and both
+architecture hashes in `nix/bleeding_edge/source-hashes.json`. It searches the
+current key and the five previous distinct Linux engine keys, choosing the
+nearest key with matching published rows for both architectures. If the current
+engine has not been published yet, it warns that it is pinning an older engine;
+the checkout must still have clean engine inputs. Use
 `python3 nix/bleeding_edge/update-engine.py --check` to check whether the JSON
 needs an update.
 The source-built package is exposed separately as `bleeding_edge`; `ardia` and
