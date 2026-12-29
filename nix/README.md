@@ -35,7 +35,8 @@ architecture hashes in `nix/bleeding_edge/source-hashes.json`. It searches the
 current key and the five previous distinct Linux engine keys, choosing the
 nearest key with matching published rows for both architectures. If the current
 engine has not been published yet, it warns that it is pinning an older engine;
-the checkout must still have clean engine inputs. Use
+the checkout must still have clean engine inputs. It records the synced source
+key as `upstreamKey`, separately from the selected `archiveKey`. Use
 `python3 nix/bleeding_edge/update-engine.py --check` to check whether the JSON
 needs an update.
 The source-built package is exposed separately as `bleeding_edge`; `ardia` and

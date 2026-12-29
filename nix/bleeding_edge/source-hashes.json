@@ -43,7 +43,7 @@
     }
   },
   "engine": {
-    "key": "4ce1353ab627e2c7bc9d6b8b508be5733272c654",
+    "upstreamKey": "4ce1353ab627e2c7bc9d6b8b508be5733272c654",
     "archiveKey": "c3744e8f71d6e2e0aae8255e3b4b17f9ddfc62c1",
     "releaseTag": "engine-c3744e8f71d6",
     "archiveTemplate": "ArdiaCore-{archiveKeyPrefix}-linux-{cpu}.tar.xz",

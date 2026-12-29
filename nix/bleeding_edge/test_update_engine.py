@@ -40,7 +40,7 @@ class UpdatedPinsTests(unittest.TestCase):
             [self.row(self.latest, self.archive), self.row(self.previous, self.archive)],
         )
         self.write_rows("arm64", [self.row(self.previous, self.archive)])
-        pins = {"engine": {}}
+        pins = {"engine": {"key": "z" * 40}}
 
         with mock.patch.dict(update_engine.TABLES, self.tables):
             selected = update_engine.updated_pins(
@@ -48,7 +48,8 @@ class UpdatedPinsTests(unittest.TestCase):
             )
 
         self.assertEqual(selected, self.previous)
-        self.assertEqual(pins["engine"]["key"], self.current)
+        self.assertNotIn("key", pins["engine"])
+        self.assertEqual(pins["engine"]["upstreamKey"], self.current)
         self.assertEqual(pins["engine"]["archiveKey"], self.archive)
         self.assertEqual(pins["engine"]["releaseTag"], f"engine-{self.archive[:12]}")
 

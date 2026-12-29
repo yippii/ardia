@@ -2,10 +2,18 @@ name: NixOS Package Engine Update
 
 on:
   push:
+    branches:
+      - main
     paths:
       - '.github/workflows/nix-engine-update.yaml'
       - 'nix/bleeding_edge/update-engine.py'
+      - 'engine/**'
+      - 'apps/browser/assets/offline-game/**'
+      - 'apps/browser/assets/offline-game-pipeline/**'
+      - 'packages/ardiacore/ios/page_script.js'
+      - 'packages/core-rs/**'
       - 'packages/ardiacore/prebuilt-engines-linux.tsv'
+      - 'packages/ardiacore/prebuilt-engines-linux-arm64.tsv'
   workflow_dispatch:
 
 permissions:

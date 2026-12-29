@@ -243,9 +243,10 @@ def updated_pins(pins, key, candidates):
     engine = pins.get("engine")
     if not isinstance(engine, dict):
         raise UpdateError("source-hashes.json has no engine object")
+    engine.pop("key", None)
     engine.update(
         {
-            "key": key,
+            "upstreamKey": key,
             "archiveKey": first["archiveKey"],
             "releaseTag": first["releaseTag"],
             "sha256": {cpu: row["sha256"] for cpu, row in rows.items()},
