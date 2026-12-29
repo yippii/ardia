@@ -18,9 +18,27 @@ nix run github:ardia-browser/ardia#nightly
 nix build github:ardia-browser/ardia#nightly
 ```
 
-From a checkout, use `nix run .` or `nix run .#nightly`. Each package uses its official
-Linux tarball, including the GPUI host, Chromium, uBlock Origin and CLI.
-Building it does not compile Chromium or require a checkout of the engine.
+From a checkout, use `nix run .` or `nix run .#nightly` for the upstream release
+packages, which include `ardia-cli`. Use `nix run .#bleeding_edge` to source-build
+the current checkout's GPUI host, fetch the pinned Linux ArdiaCore engine from
+GitHub releases, patch uBlock Origin from the pinned Chromium extension release,
+and stage the desktop launcher and icons. The bleeding-edge package does not
+build Chromium locally or ship the standalone `ardia-cli`.
+Cargo Git dependency hashes, the engine key and keyed download templates, and
+the uBlock Origin release URL and hash are centrally pinned in
+[source-hashes.json](./source-hashes.json).
+
+The app source follows the checkout or flake revision. When its Linux engine
+key changes, wait for Engine CI to publish that key for both architectures and
+merge its `engine-tables/*` PR. Then run `python3 nix/bleeding_edge/update-engine.py`
+from the repository root. The updater refreshes the engine key, release tag,
+archive key, and both architecture hashes in
+`nix/bleeding_edge/source-hashes.json`; it refuses dirty engine inputs or a
+missing architecture row rather than pinning an older engine. Use
+`python3 nix/bleeding_edge/update-engine.py --check` to check whether the JSON
+needs an update.
+The source-built package is exposed separately as `bleeding_edge`; `ardia` and
+`nightly` continue to use upstream's release-tarball package definition.
 
 ## Install with a flake
 
@@ -52,8 +70,10 @@ For Home Manager:
 })
 ```
 
-For Nightly, replace `.default` with `.nightly` in either example.
-Install one channel at a time because both provide the same commands and desktop files.
+For Nightly or bleeding edge, replace `.default` with `.nightly` or
+`.bleeding_edge` in either example. Install only one channel at a time because
+all provide the same `ardia` command and desktop files; the upstream release
+packages also provide `ardia-cli`.
 Rebuild your configuration. Ardia registers as a handler for HTML and HTTP(S).
 It leaves your default browser unchanged.
 
@@ -75,10 +95,11 @@ It leaves your default browser unchanged.
 
 ## Updates and checks
 
-Nix installs the browser and CLI together. The default and `#ardia` outputs
-use the [stable pin](stable.json). The `#nightly` output uses the
-[nightly pin](nightly.json), which moves to a stable release when that is newer.
-Ardia may announce a release before its pin advances.
+Nix installs the browser together with its desktop launcher and uBlock Origin.
+The default and `#ardia` outputs use the [stable pin](stable.json). The `#nightly`
+output uses the [nightly pin](nightly.json). Both ships the CLI with it. 
+`#bleeding_edge` builds the browser from the current checkout. Ardia may announce a
+release before its pin advances.
 The channel in Settings controls update notifications. To change the installed
 channel, change the Nix output and restart Ardia after rebuilding.
 
