@@ -11,10 +11,10 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-PIN_FILE = ROOT / "nix/bleeding_edge/source-hashes.json"
+PIN_FILE = ROOT / "packaging/nix/bleeding_edge/source-hashes.json"
 TABLES = {
-    "x64": ROOT / "packages/ardiacore/prebuilt-engines-linux.tsv",
-    "arm64": ROOT / "packages/ardiacore/prebuilt-engines-linux-arm64.tsv",
+    "x64": ROOT / "engine/prebuilt/linux-x64.tsv",
+    "arm64": ROOT / "engine/prebuilt/linux-arm64.tsv",
 }
 KEY_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 TAG_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -292,7 +292,7 @@ def main():
             return 1
         write_pins(pins)
         print(
-            f"Updated nix/bleeding_edge/source-hashes.json for Linux engine "
+            f"Updated packaging/nix/bleeding_edge/source-hashes.json for Linux engine "
             f"{key[:12]} using archive {pins['engine']['archiveKey'][:12]}"
         )
         return 0
