@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent.parent
 PIN_FILE = ROOT / "packaging/nix/bleeding_edge/source-hashes.json"
 TABLES = {
     "x64": ROOT / "engine/prebuilt/linux-x64.tsv",

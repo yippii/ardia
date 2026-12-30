@@ -36,8 +36,8 @@ jobs:
           after_engine_key=$(engine/engine-key.sh --platform linux HEAD)
           engine_tables_changed=false
           engine_table_changes=$(git diff --name-only "$before_sync_head" HEAD -- \
-            packages/ardiacore/prebuilt-engines-linux.tsv \
-            packages/ardiacore/prebuilt-engines-linux-arm64.tsv)
+            engine/prebuilt/linux-x64.tsv \
+            engine/prebuilt/linux-arm64.tsv)
           if [[ -n "$engine_table_changes" ]]; then
             engine_tables_changed=true
           fi

@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - '.github/workflows/nix-engine-update.yaml'
-      - 'nix/bleeding_edge/update-engine.py'
+      - 'packaging/nix/bleeding_edge/update-engine.py'
       - 'engine/**'
       - 'apps/browser/assets/offline-game/**'
       - 'apps/browser/assets/offline-game-pipeline/**'
@@ -37,7 +37,7 @@ jobs:
           python-version: '3.14'
 
       - name: Update engine source
-        run: python ./nix/bleeding_edge/update-engine.py
+        run: python ./packaging/nix/bleeding_edge/update-engine.py
 
       - name: Check for updated files
         id: diff-check
@@ -53,7 +53,7 @@ jobs:
         if: steps.diff-check.outputs.changes == 'true'
         run: nix build .#bleeding-edge --no-link
       # If the build succeeded and the engine source is changed
-      
+
       - name: Commit change
         if: steps.diff-check.outputs.changes == 'true' && steps.nix-build.outcome == 'success'
         uses: stefanzweifel/git-auto-commit-action@v5
