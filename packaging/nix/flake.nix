@@ -61,7 +61,7 @@
       apps = eachSystem (system: {
         default = app packages.${system}.ardia;
         nightly = app packages.${system}.nightly;
-        bleeding-edge = app packages.${system}.bleeding-edge;
+         bleeding-edge = app packages.${system}.bleeding-edge;
       });
 
       checks = eachSystem (system: {
