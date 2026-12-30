@@ -1,0 +1,48 @@
+name: Sync Fork with Upstream
+
+on:
+  schedule:
+    # Runs every day at midnight UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch: # Allows manual triggering from the Actions tab
+
+permissions:
+  contents: write # Required so GITHUB_TOKEN can push to your fork
+  actions: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Pull from upstream and push to fork
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+
+          git remote add upstream https://github.com/ardia-browser/ardia
+          git fetch upstream
+
+          git checkout main
+          before_sync_head=$(git rev-parse HEAD)
+          before_engine_key=$(engine/engine-key.sh --platform linux HEAD)
+          git merge upstream/main
+          after_engine_key=$(engine/engine-key.sh --platform linux HEAD)
+          engine_tables_changed=false
+          engine_table_changes=$(git diff --name-only "$before_sync_head" HEAD -- \
+            packages/ardiacore/prebuilt-engines-linux.tsv \
+            packages/ardiacore/prebuilt-engines-linux-arm64.tsv)
+          if [[ -n "$engine_table_changes" ]]; then
+            engine_tables_changed=true
+          fi
+          git push origin main
+
+          if [[ "$before_engine_key" != "$after_engine_key" || "$engine_tables_changed" == true ]]; then
+            gh workflow run nix-engine-update.yaml --ref main
+          fi

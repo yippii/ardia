@@ -1,0 +1,61 @@
+name: NixOS Package Engine Update
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/nix-engine-update.yaml'
+      - 'nix/bleeding_edge/update-engine.py'
+      - 'engine/**'
+      - 'apps/browser/assets/offline-game/**'
+      - 'apps/browser/assets/offline-game-pipeline/**'
+      - 'packages/ardiacore/ios/page_script.js'
+      - 'packages/core-rs/**'
+      - 'packages/ardiacore/prebuilt-engines-linux.tsv'
+      - 'packages/ardiacore/prebuilt-engines-linux-arm64.tsv'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Update engine source
+        run: python ./nix/bleeding_edge/update-engine.py
+
+      - name: Check for updated files
+        id: diff-check
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            echo "changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Nix Package Test Build
+        id: nix-build
+        if: steps.diff-check.outputs.changes == 'true'
+        run: nix build .#bleeding-edge --no-link
+      # If the build succeeded and the engine source is changed
+      
+      - name: Commit change
+        if: steps.diff-check.outputs.changes == 'true' && steps.nix-build.outcome == 'success'
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore: update NixOS engine source"

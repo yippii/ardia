@@ -1,0 +1,60 @@
+{
+  "cargo": {
+    "outputHashes": {
+      "bench_metrics-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "collections-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "derive_refineable-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "gpui_ios-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "gpui_macros-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "gpui_shared_string-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "gpui_util-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "gpui_web-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "http_client-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "http_client_tls-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "naga-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "naga-types-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "oo7-0.6.0": "sha256-QXblWsnq+graWOSW0iA8pUzpwizDLi/kOSWDdSQVZ/0=",
+      "perf-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "refineable-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "reqwest_client-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "scheduler-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "sum_tree-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "util_macros-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "wasm_thread-0.3.3": "sha256-+lRLCIk0S6Y5ORYjDKsYYHia2FtoSoh+rWkQh7mnPBE=",
+      "wgpu-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "wgpu-core-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "wgpu-core-deps-apple-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "wgpu-core-deps-emscripten-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "wgpu-core-deps-linux-android-bsd-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "wgpu-core-deps-wasm-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "wgpu-core-deps-windows-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "wgpu-hal-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "wgpu-naga-bridge-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "wgpu-sync-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "wgpu-types-30.0.0": "sha256-OqPeK1cr3OSZgIl+F3GMuXWz31PxFoOO0u4INN9GmgM=",
+      "xim-ctext-0.3.0": "sha256-pRT4Sz1JU9ros47/7pmIW9kosWOGMOItcnNd+VrvnpE=",
+      "xim-parser-0.2.1": "sha256-pRT4Sz1JU9ros47/7pmIW9kosWOGMOItcnNd+VrvnpE=",
+      "zed-font-kit-0.14.1-zed": "sha256-KXygi0olNQi5yM8eaJVykNDtbPMDjT+cWPBF8UrtXR4=",
+      "zed-reqwest-0.12.15-zed": "sha256-mO7cT3c5a3s3D3yv8B7E961ffuqHxnhn9+Y+CGk9Rxo=",
+      "zed-scap-0.0.8-zed": "sha256-WVcjceVESUhPKL9z/1y+l/vmtHRJS4EecaMOaVN686o=",
+      "zed-xim-0.4.0-zed": "sha256-pRT4Sz1JU9ros47/7pmIW9kosWOGMOItcnNd+VrvnpE=",
+      "ztracing-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk=",
+      "ztracing_macro-0.1.0": "sha256-9KuDPmZyRBseXNrmAsBDXoMFwRvvYtuUUTfOyl5E9Mk="
+    }
+  },
+  "engine": {
+    "upstreamKey": "4ce1353ab627e2c7bc9d6b8b508be5733272c654",
+    "archiveKey": "c3744e8f71d6e2e0aae8255e3b4b17f9ddfc62c1",
+    "releaseTag": "engine-c3744e8f71d6",
+    "archiveTemplate": "ArdiaCore-{archiveKeyPrefix}-linux-{cpu}.tar.xz",
+    "urlTemplate": "https://github.com/ardia-browser/ardia/releases/download/{releaseTag}/{archive}",
+    "sha256": {
+      "x64": "sha256-oozyMJzhgqMuZ7/ohJOUngN1EBZ73XC6PdAiRmb9w4o=",
+      "arm64": "sha256-NSVXc41CLSc4fsbgjr0Hw9sXe3DUwznxbjVRSPRuZLM="
+    }
+  },
+  "ublock": {
+    "url": "https://github.com/imputnet/uBlock/releases/download/1.77.4-5/uBlock0_1.77.4-5.chromium.zip",
+    "sha256": "sha256-aMcBQRKyJwceLHVOP+hA1vbCJLSHWEInq9bipKunSdo="
+  }
+}
