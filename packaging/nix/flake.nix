@@ -19,7 +19,7 @@
         let
           pin = builtins.fromJSON (builtins.readFile file);
         in
-        nixpkgs.legacyPackages.${system}.callPackage ./nix/package.nix {
+        nixpkgs.legacyPackages.${system}.callPackage ./package.nix {
           release = if system == "aarch64-linux" then pin.arm64 else pin;
         };
       bleedingEdgePackage =
@@ -35,7 +35,7 @@
             sha256 = "sha256-MFHoWVcPZKjFrLnQnodCXbUsfZcofGfo9tV9fTTvklg=";
           };
         in
-        nixpkgs.legacyPackages.${system}.callPackage ./nix/bleeding_edge/package.nix {
+        nixpkgs.legacyPackages.${system}.callPackage ./bleeding_edge/package.nix {
           src = ./.;
           release.version = nixpkgs.lib.removePrefix "ARDIA_VERSION=" versionLine;
           rustPlatform = nixpkgs.legacyPackages.${system}.makeRustPlatform {
