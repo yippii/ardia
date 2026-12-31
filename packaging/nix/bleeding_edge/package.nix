@@ -144,7 +144,7 @@ let
 
     cargoBuildFlags = [
       "-p"
-      "ardia-app-host"
+      "app-host"
     ];
 
     cargoHash = lib.fakeHash;
@@ -239,12 +239,12 @@ stdenv.mkDerivation (finalAttrs: {
     runHook preBuild
     mkdir -p "$TMPDIR/vendor/ubo"
     cp ${ublockZip} "$TMPDIR/vendor/ubo/uBlock0_1.77.4-5.chromium.zip"
-    UBO_LOCKED=1 UBO_VENDOR_DIR="$TMPDIR/vendor" bash crates/ardia-app/resources/ubo.sh
+    UBO_LOCKED=1 UBO_VENDOR_DIR="$TMPDIR/vendor" bash crates/app/resources/ubo.sh
     cp -R "$TMPDIR/vendor/ubo/ext" "$TMPDIR/ublock"
     mkdir -p "$TMPDIR/engine"
     tar -xJf ${engine} -C "$TMPDIR/engine"
     mkdir -p "$out"
-    python3 scripts/linux/package.py \
+    python3 scripts/build/linux/package.py \
       --out "$TMPDIR/engine/ardiacore-linux-${cpu}" \
       --app-lib ${app}/lib/libardia_app_host.so \
       --content-blocker "$TMPDIR/ublock" \
@@ -253,7 +253,7 @@ stdenv.mkDerivation (finalAttrs: {
       --version "${finalAttrs.version}" \
       --stage-only "$out"
     rm -f "$out/lib/ardia/libqt5_shim.so"
-    cp crates/ardia-app/resources/AppIcon.appiconset/icon_256x256_1x.png \
+    cp crates/app/resources/AppIcon.appiconset/icon_256x256_1x.png \
       "$out/share/icons/hicolor/256x256/apps/ardia.png"
     echo nix > "$out/lib/ardia/package-manager"
     substituteInPlace "$out"/share/applications/*.desktop \

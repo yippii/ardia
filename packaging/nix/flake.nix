@@ -27,16 +27,16 @@
         let
           versionLine = builtins.head (
             builtins.filter (line: nixpkgs.lib.hasPrefix "ARDIA_VERSION=" line) (
-              nixpkgs.lib.splitString "\n" (builtins.readFile ./version.env)
+              nixpkgs.lib.splitString "\n" (builtins.readFile ../../version.env)
             )
           );
           rustToolchain = fenix.packages.${system}.fromToolchainFile {
-            file = ./rust-toolchain.toml;
+            file = ../../rust-toolchain.toml;
             sha256 = "sha256-MFHoWVcPZKjFrLnQnodCXbUsfZcofGfo9tV9fTTvklg=";
           };
         in
         nixpkgs.legacyPackages.${system}.callPackage ./bleeding_edge/package.nix {
-          src = ./.;
+          src = ../../.;
           release.version = nixpkgs.lib.removePrefix "ARDIA_VERSION=" versionLine;
           rustPlatform = nixpkgs.legacyPackages.${system}.makeRustPlatform {
             cargo = rustToolchain;
@@ -44,8 +44,8 @@
           };
         };
       packages = eachSystem (system: rec {
-        ardia = package system ./nix/stable.json;
-        nightly = package system ./nix/nightly.json;
+        ardia = package system ./stable.json;
+        nightly = package system ./nightly.json;
         bleeding-edge = bleedingEdgePackage system;
         default = ardia;
       });
