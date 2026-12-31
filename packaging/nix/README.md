@@ -33,6 +33,13 @@ Cargo Git dependency hashes, the engine key and keyed download templates, and
 the uBlock Origin release URL and hash are centrally pinned in
 [source-hashes.json](./bleeding_edge/source-hashes.json).
 
+On Apple Silicon macOS, `nix build ./packaging/nix#bleeding-edge` builds the
+GPUI app and bundles `Ardia.app` under `result/Applications`. The framework
+comes from the latest published row in `engine/prebuilt/macos-arm64.tsv`.
+The build uses GPUI's runtime Metal shaders and includes the pinned uBlock,
+WebKit content rules and HSTS data. The locked nixpkgs no longer supports
+Intel macOS.
+
 The app source follows the checkout or flake revision. When its Linux engine
 key changes, run `python3 nix/bleeding_edge/update-engine.py` from the repository
 root. The updater refreshes the engine key, release tag, archive key, and both

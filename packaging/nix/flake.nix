@@ -1,5 +1,5 @@
 {
-  description = "Ardia browser and CLI for Linux";
+  description = "Ardia browser and CLI";
 
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
   inputs.fenix = {
@@ -10,10 +10,12 @@
   outputs =
     { nixpkgs, fenix, ... }:
     let
-      eachSystem = nixpkgs.lib.genAttrs [
+      linuxSystems = [
         "x86_64-linux"
         "aarch64-linux"
       ];
+      darwinSystems = [ "aarch64-darwin" ];
+      eachSystem = nixpkgs.lib.genAttrs (linuxSystems ++ darwinSystems);
       package =
         system: file:
         let
@@ -35,20 +37,36 @@
             sha256 = "sha256-MFHoWVcPZKjFrLnQnodCXbUsfZcofGfo9tV9fTTvklg=";
           };
         in
-        nixpkgs.legacyPackages.${system}.callPackage ./bleeding_edge/package.nix {
-          src = ../../.;
-          release.version = nixpkgs.lib.removePrefix "ARDIA_VERSION=" versionLine;
-          rustPlatform = nixpkgs.legacyPackages.${system}.makeRustPlatform {
-            cargo = rustToolchain;
-            rustc = rustToolchain;
+        nixpkgs.legacyPackages.${system}.callPackage
+          (
+            if nixpkgs.lib.hasSuffix "-darwin" system then
+              ./bleeding_edge/package-darwin.nix
+            else
+              ./bleeding_edge/package.nix
+          )
+          {
+            src = ../../.;
+            release.version = nixpkgs.lib.removePrefix "ARDIA_VERSION=" versionLine;
+            rustPlatform = nixpkgs.legacyPackages.${system}.makeRustPlatform {
+              cargo = rustToolchain;
+              rustc = rustToolchain;
+            };
           };
-        };
-      packages = eachSystem (system: rec {
-        ardia = package system ./stable.json;
-        nightly = package system ./nightly.json;
-        bleeding-edge = bleedingEdgePackage system;
-        default = ardia;
-      });
+      packages = eachSystem (
+        system:
+        if nixpkgs.lib.hasSuffix "-darwin" system then
+          rec {
+            bleeding-edge = bleedingEdgePackage system;
+            default = bleeding-edge;
+          }
+        else
+          rec {
+            ardia = package system ./stable.json;
+            nightly = package system ./nightly.json;
+            bleeding-edge = bleedingEdgePackage system;
+            default = ardia;
+          }
+      );
       app = pkg: {
         type = "app";
         program = nixpkgs.lib.getExe pkg;
@@ -58,15 +76,26 @@
     {
       inherit packages;
 
-      apps = eachSystem (system: {
-        default = app packages.${system}.ardia;
-        nightly = app packages.${system}.nightly;
-         bleeding-edge = app packages.${system}.bleeding-edge;
-      });
+      apps = eachSystem (
+        system:
+        {
+          default = app packages.${system}.default;
+          bleeding-edge = app packages.${system}.bleeding-edge;
+        }
+        // nixpkgs.lib.optionalAttrs (nixpkgs.lib.hasSuffix "-linux" system) {
+          nightly = app packages.${system}.nightly;
+        }
+      );
 
-      checks = eachSystem (system: {
-        inherit (packages.${system}) ardia nightly bleeding-edge;
-      });
+      checks = eachSystem (
+        system:
+        {
+          inherit (packages.${system}) bleeding-edge;
+        }
+        // nixpkgs.lib.optionalAttrs (nixpkgs.lib.hasSuffix "-linux" system) {
+          inherit (packages.${system}) ardia nightly;
+        }
+      );
       formatter = eachSystem (system: nixpkgs.legacyPackages.${system}.nixfmt);
     };
 }
