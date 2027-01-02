@@ -51,7 +51,7 @@ jobs:
       - name: Nix Package Test Build
         id: nix-build
         if: steps.diff-check.outputs.changes == 'true'
-        run: nix build .#bleeding-edge --no-link
+        run: nix build ./packaging/nix#bleeding-edge --no-link
       # If the build succeeded and the engine source is changed
 
       - name: Commit change
