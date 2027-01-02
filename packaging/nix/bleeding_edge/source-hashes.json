@@ -43,14 +43,14 @@
     }
   },
   "engine": {
-    "upstreamKey": "4ce1353ab627e2c7bc9d6b8b508be5733272c654",
-    "archiveKey": "c3744e8f71d6e2e0aae8255e3b4b17f9ddfc62c1",
-    "releaseTag": "engine-c3744e8f71d6",
+    "upstreamKey": "ebbe5adb95dfd0bb92bab89ec87c82ef0db054af",
+    "archiveKey": "d2fd9ed1ba8dd5c3b3ba00e6525c58684e388e97",
+    "releaseTag": "engine-d2fd9ed1ba8d",
     "archiveTemplate": "ArdiaCore-{archiveKeyPrefix}-linux-{cpu}.tar.xz",
     "urlTemplate": "https://github.com/ardia-browser/ardia/releases/download/{releaseTag}/{archive}",
     "sha256": {
-      "x64": "sha256-oozyMJzhgqMuZ7/ohJOUngN1EBZ73XC6PdAiRmb9w4o=",
-      "arm64": "sha256-NSVXc41CLSc4fsbgjr0Hw9sXe3DUwznxbjVRSPRuZLM="
+      "x64": "sha256-hJzcdJQyrUoJqDDzzytes3G3DSU4aC65//rsc8kjKmM=",
+      "arm64": "sha256-JcLQsm6XocXjvmRwc+0xp87S1tq9nJX9gqivOuw156o="
     }
   },
   "ublock": {
