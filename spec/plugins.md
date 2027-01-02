@@ -366,8 +366,8 @@ sidebar drops. OS menus and system gestures remain under platform control.
   takes `members` (an array of those tab fields), `open`, `hoverable`, and `width`: it draws the
   mosaic of the first four members, or the active member's tile with a folder badge, as the pinned
   grid does; `hoverable` holds for that standing-in tile too. `TabGroup` takes `title`, `color` (the `ardia/tabs` group colour keys), `icon`, `open`,
-  `hoverable`, and `width`, draws the box, folder or icon, title, and chevron, and lays its
-  children out as member rows inside the box. It draws whatever children it is given, so the
+  `hoverable`, and `width`, draws the box, the folder or icon (a chevron while the pointer is on the
+  header, unless `hoverable` is false) and the title, and lays its children out as member rows inside the box. It draws whatever children it is given, so the
   plugin decides which members a closed group still shows. Clicking its header emits `onToggle`
   with the open state it asks for; the plugin owns that state.
 - `TabHoverCard` draws the tab hover card the same way: the sidebar's backdrop, shadow and rim, the

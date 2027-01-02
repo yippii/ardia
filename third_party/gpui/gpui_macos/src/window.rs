@@ -103,6 +103,7 @@ mod frame_liveness;
 pub mod glass_controls;
 mod liquid_glass;
 pub(crate) mod native_views;
+mod placement;
 mod present_mode;
 mod renderer_health;
 mod silent_links;
@@ -1644,6 +1645,17 @@ impl MacWindowState {
         )
     }
 
+    pub(super) fn can_draw_target(&mut self, target: &frame_drawable::FrameTarget) -> bool {
+        match target {
+            frame_drawable::FrameTarget::Drawable(drawable) => self.can_draw_acquired(drawable),
+            frame_drawable::FrameTarget::Chrome(_) => {
+                !self.keeps_drawables_parked()
+                    && self.pending_drawable_size.is_none()
+                    && self.renderer.can_draw_chrome_target(target)
+            }
+        }
+    }
+
     fn note_frame_activity(&mut self) {
         self.last_frame_at = std::time::Instant::now();
         if self.drawable_parking.is_idle_parked() {
@@ -1990,33 +2002,23 @@ impl MacWindow {
 
             let display = display_id
                 .and_then(MacDisplay::find_by_id)
-                .unwrap_or_else(MacDisplay::primary);
+                .or_else(MacDisplay::primary);
 
-            let mut target_screen = None;
-            let screens = NSScreen::screens(marker);
-            for screen in screens.iter() {
-                if display_id_for_screen(Retained::as_ptr(&screen).cast_mut().cast())
-                    == Some(display.0)
-                {
-                    target_screen = Some(screen);
-                    break;
-                }
-            }
+            let target_screen = display.as_ref().and_then(MacDisplay::get_nsscreen);
             let matched_target_screen = target_screen.is_some();
             let target_screen = target_screen.or_else(|| NSScreen::mainScreen(marker));
             let screen_frame = target_screen
                 .as_ref()
                 .map_or_default(|screen| screen.frame());
-            let display_height = if matched_target_screen {
-                screen_frame.size.height
-            } else {
-                display.bounds().size.height.as_f32() as f64
+            let display_height = match (display, matched_target_screen) {
+                (Some(display), false) => Some(f64::from(display.bounds().size.height.as_f32())),
+                _ => target_screen.as_ref().map(|_| screen_frame.size.height),
             };
 
             let window_rect = NSRect::new(
                 NSPoint::new(
                     screen_frame.origin.x + bounds.origin.x.as_f32() as f64,
-                    screen_frame.origin.y + (display_height - bounds.origin.y.as_f32() as f64),
+                    screen_frame.origin.y + placement::window_top(bounds, display_height),
                 ),
                 NSSize::new(
                     bounds.size.width.as_f32() as f64,
@@ -2621,22 +2623,13 @@ impl MacWindow {
                 return Vec::new();
             };
             let frame_format = frame_size
-                .map(|acquired| {
-                    let texture = objc2_quartz_core::CAMetalDrawable::texture(&**acquired);
-                    objc2_metal::MTLTexture::pixelFormat(&*texture)
-                })
+                .map(frame_drawable::FrameTarget::pixel_format)
                 .or_else(|| this.renderer.supplied_drawable_format());
             if frame_format.is_some_and(|format| format != main.pixelFormat()) {
                 return Vec::new();
             }
             let window = frame_size
-                .map(|acquired| {
-                    let texture = objc2_quartz_core::CAMetalDrawable::texture(&**acquired);
-                    size(
-                        DevicePixels(objc2_metal::MTLTexture::width(&*texture) as i32),
-                        DevicePixels(objc2_metal::MTLTexture::height(&*texture) as i32),
-                    )
-                })
+                .map(frame_drawable::FrameTarget::size)
                 .or_else(|| this.renderer.supplied_drawable_size())
                 .unwrap_or_else(|| {
                     let drawable_size = main.drawableSize();
@@ -2659,7 +2652,7 @@ impl MacWindow {
         let frame_drawable::FrameDrawable::Acquired(acquired) = drawable else {
             return drawable;
         };
-        if self.0.lock().can_draw_acquired(&acquired) {
+        if self.0.lock().can_draw_target(&acquired) {
             frame_drawable::FrameDrawable::Acquired(acquired)
         } else {
             frame_drawable::FrameDrawable::Unavailable
@@ -2692,12 +2685,14 @@ impl MacWindow {
                 }
             };
         let drew = match drawable {
-            frame_drawable::FrameDrawable::Acquired(drawable)
+            frame_drawable::FrameDrawable::Acquired(target)
                 if !this.renderer.is_display_link_attached() =>
             {
-                if this.can_draw_acquired(&drawable) {
-                    watch(&this, &drawable);
-                    frame_drawable::draw_into(&mut this.renderer, drawable, scene)
+                if this.can_draw_target(&target) {
+                    if let frame_drawable::FrameTarget::Drawable(drawable) = &target {
+                        watch(&this, drawable);
+                    }
+                    frame_drawable::draw_into(&mut this.renderer, target, scene)
                 } else {
                     log::warn!("skipped a frame: acquired a parked-size drawable");
                     false
